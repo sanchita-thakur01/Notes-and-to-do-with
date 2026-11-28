@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes & To-Do App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <section class="panel">
+      <h2>To-Do List</h2>
+      <form id="todo-form" class="row">
+        <input id="todo-input" type="text" placeholder="Add a new task..." required />
+        <button type="submit">Add</button>
+      </form>
+      <div class="filters">
+        <button type="button" data-filter="all" class="active">All</button>
+        <button type="button" data-filter="active">Active</button>
+        <button type="button" data-filter="completed">Completed</button>
+      </div>
+      <ul id="todo-list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Quick Notes</h2>
+      <form id="note-form">
+        <input id="note-title" type="text" placeholder="Note title..." required />
+        <textarea id="note-body" placeholder="Write your note..." required></textarea>
+        <button type="submit">Save Note</button>
+      </form>
+      <ul id="note-list"></ul>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
