@@ -1,0 +1,133 @@
+<script>
+  const TODOS_KEY = "app_todos_v1";
+const NOTES_KEY = "app_notes_v1";
+
+let todos = JSON.parse(localStorage.getItem(TODOS_KEY) || "[]");
+let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+let currentFilter = "all";
+
+const todoForm = document.getElementById("todo-form");
+const todoInput = document.getElementById("todo-input");
+const todoList = document.getElementById("todo-list");
+const filterButtons = document.querySelectorAll(".filters button");
+
+const noteForm = document.getElementById("note-form");
+const noteTitle = document.getElementById("note-title");
+const noteBody = document.getElementById("note-body");
+const noteList = document.getElementById("note-list");
+
+function saveTodos() {
+  localStorage.setItem(TODOS_KEY, JSON.stringify(todos));
+}
+
+function saveNotes() {
+  localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+}
+
+function renderTodos() {
+  const filtered = todos.filter((t) => {
+    if (currentFilter === "active") return !t.completed;
+    if (currentFilter === "completed") return t.completed;
+    return true;
+  });
+
+  todoList.innerHTML = "";
+  filtered.forEach((todo) => {
+    const li = document.createElement("li");
+    li.className = `todo-item ${todo.completed ? "done" : ""}`;
+
+    const left = document.createElement("div");
+    left.className = "todo-left";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = todo.completed;
+    checkbox.addEventListener("change", () => {
+      todo.completed = checkbox.checked;
+      saveTodos();
+      renderTodos();
+    });
+
+    const span = document.createElement("span");
+    span.textContent = todo.text;
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn-delete";
+    delBtn.textContent = "Delete";
+    delBtn.addEventListener("click", () => {
+      todos = todos.filter((item) => item.id !== todo.id);
+      saveTodos();
+      renderTodos();
+    });
+
+    left.append(checkbox, span);
+    li.append(left, delBtn);
+    todoList.appendChild(li);
+  });
+}
+
+function renderNotes() {
+  noteList.innerHTML = "";
+  notes.forEach((note) => {
+    const li = document.createElement("li");
+    li.className = "note-card";
+
+    const header = document.createElement("div");
+    header.className = "note-header";
+
+    const title = document.createElement("div");
+    title.className = "note-title";
+    title.textContent = note.title;
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn-delete";
+    delBtn.textContent = "Delete";
+    delBtn.addEventListener("click", () => {
+      notes = notes.filter((item) => item.id !== note.id);
+      saveNotes();
+      renderNotes();
+    });
+
+    const body = document.createElement("div");
+    body.className = "note-body";
+    body.textContent = note.body;
+
+    header.append(title, delBtn);
+    li.append(header, body);
+    noteList.appendChild(li);
+  });
+}
+
+todoForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = todoInput.value.trim();
+  if (!text) return;
+  todos.unshift({ id: Date.now(), text, completed: false });
+  saveTodos();
+  renderTodos();
+  todoInput.value = "";
+});
+
+filterButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    currentFilter = btn.dataset.filter;
+    filterButtons.forEach((b) => b.classList.toggle("active", b === btn));
+    renderTodos();
+  });
+});
+
+noteForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const title = noteTitle.value.trim();
+  const body = noteBody.value.trim();
+  if (!title || !body) return;
+  notes.unshift({ id: Date.now(), title, body });
+  saveNotes();
+  renderNotes();
+  noteTitle.value = "";
+  noteBody.value = "";
+});
+
+renderTodos();
+renderNotes();
+</script>
